@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дневник активности — Холтер</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --primary: #2c6e9e;
+  --primary-light: #e8f1f8;
+  --accent: #3a9e6e;
+  --danger: #d9534f;
+  --text: #2c3e50;
+  --muted: #7f8c9b;
+  --border: #dde3ea;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(0,0,0,.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.container { max-width: 860px; margin: 0 auto; padding: 16px; }
+
+/* ── Header ── */
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 18px 0;
+  text-align: center;
+  margin-bottom: 20px;
+}
+header h1 { font-size: 1.35rem; font-weight: 600; }
+header p { font-size: .85rem; opacity: .85; margin-top: 4px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.card h2 {
+  font-size: 1.05rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h2 .icon { font-size: 1.2rem; }
+
+/* ── Date picker ── */
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.date-row label { font-weight: 600; font-size: .9rem; }
+.date-row input[type="date"] {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: .95rem;
+}
+
+/* ── Forms ── */
+.act-form, .symptom-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.field select, .field input {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: .95rem;
+  min-width: 140px;
+}
+.field select:focus, .field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ── Buttons ── */
+.btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s;
+  white-space: nowrap;
+}
+.btn:hover { opacity: .88; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.btn-sm { padding: 6px 14px; font-size: .85rem; }
+.btn-xs {
+  padding: 3px 8px;
+  font-size: .78rem;
+  border-radius: 4px;
+}
+
+/* ── Tables ── */
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td { border-bottom: none; }
+tr.current-row { background: #f0faf5; }
+.empty-msg {
+  text-align: center;
+  color: var(--muted);
+  padding: 18px;
+  font-size: .9rem;
+}
+
+/* ── Status badge ── */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.badge-active { background: #d4edda; color: #155724; }
+.badge-done { background: #e2e3e5; color: #383d41; }
+
+/* ── Reference list ── */
+.ref-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: .88rem;
+  font-weight: 500;
+}
+.ref-chip button {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+.add-ref { display: flex; gap: 8px; }
+.add-ref input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: .92rem;
+}
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 0; margin-bottom: 14px; border-bottom: 2px solid var(--border); }
+.tab {
+  padding: 8px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .92rem;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color .15s, border-color .15s;
+}
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── Export section ── */
+.export-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .act-form, .symptom-form { flex-direction: column; align-items: stretch; }
+  .field select, .field input { min-width: unset; width: 100%; }
+  table { font-size: .82rem; }
+  th, td { padding: 6px 6px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📋 Дневник активности</h1>
+  <p>Для заполнения дневника наблюдений при ношении холтера</p>
+</header>
+
+<div class="container">
+
+  <!-- Дата дневника -->
+  <div class="card">
+    <h2><span class="icon">📅</span> Дневник</h2>
+    <div class="date-row">
+      <label for="diary-date">Дата наблюдения:</label>
+      <input type="date" id="diary-date">
+    </div>
+  </div>
+
+  <!-- Активности -->
+  <div class="card">
+    <h2><span class="icon">🏃</span> Журнал активностей</h2>
+    <div class="act-form">
+      <div class="field">
+        <label for="act-select">Активность</label>
+        <select id="act-select"></select>
+      </div>
+      <div class="field">
+        <label for="act-start">Начало</label>
+        <input type="time" id="act-start">
+      </div>
+      <button class="btn btn-primary" id="btn-add-activity">＋ Добавить</button>
+    </div>
+    <div style="margin-top:16px; overflow-x:auto;">
+      <table id="act-table">
+        <thead>
+          <tr><th>#</th><th>Активность</th><th>Начало</th><th>Окончание</th><th>Статус</th><th></th></tr>
+        </thead>
+        <tbody id="act-tbody"></tbody>
+      </table>
+      <div class="empty-msg" id="act-empty">Записей пока нет — добавьте первую активность.</div>
+    </div>
+  </div>
+
+  <!-- Симптомы и лекарства -->
+  <div class="card">
+    <h2><span class="icon">💊</span> Симптомы и лекарственные средства</h2>
+    <div class="tabs">
+      <div class="tab active" data-tab="symptoms">Симптомы</div>
+      <div class="tab" data-tab="drugs">Лекарства</div>
+    </div>
+
+    <!-- Симптомы -->
+    <div class="tab-content active" id="tab-symptoms">
+      <div class="symptom-form">
+        <div class="field">
+          <label for="sym-text">Симптом</label>
+          <input type="text" id="sym-text" placeholder="Например: боль в груди, одышка…">
+        </div>
+        <div class="field">
+          <label for="sym-time">Время</label>
+          <input type="time" id="sym-time">
+        </div>
+        <button class="btn btn-accent" id="btn-add-symptom">＋ Записать</button>
+      </div>
+      <div style="margin-top:14px; overflow-x:auto;">
+        <table>
+          <thead><tr><th>Время</th><th>Симптом</th><th></th></tr></thead>
+          <tbody id="sym-tbody"></tbody>
+        </table>
+        <div class="empty-msg" id="sym-empty">Записей пока нет.</div>
+      </div>
+    </div>
+
+    <!-- Лекарства -->
+    <div class="tab-content" id="tab-drugs">
+      <div class="symptom-form">
+        <div class="field">
+          <label for="drug-text">Лекарство</label>
+          <input type="text" id="drug-text" placeholder="Название препарата и доза…">
+        </div>
+        <div class="field">
+          <label for="drug-time">Время</label>
+          <input type="time" id="drug-time">
+        </div>
+        <button class="btn btn-accent" id="btn-add-drug">＋ Записать</button>
+      </div>
+      <div style="margin-top:14px; overflow-x:auto;">
+        <table>
+          <thead><tr><th>Время</th><th>Лекарство</th><th></th></tr></thead>
+          <tbody id="drug-tbody"></tbody>
+        </table>
+        <div class="empty-msg" id="drug-empty">Записей пока нет.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Справочник активностей -->
+  <div class="card">
+    <h2><span class="icon">📖</span> Справочник активностей</h2>
+    <div class="ref-list" id="ref-list"></div>
+    <div class="add-ref">
+      <input type="text" id="new-act-input" placeholder="Новая активность…">
+      <button class="btn btn-outline btn-sm" id="btn-add-ref">Добавить</button>
+    </div>
+  </div>
+
+  <!-- Экспорт -->
+  <div class="card">
+    <h2><span class="icon">📤</span> Выгрузка данных</h2>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px;">
+      Файл CSV откроется в Excel или другом табличном редакторе.
+    </p>
+    <div class="export-actions">
+      <button class="btn btn-primary" id="btn-export">⬇ Скачать CSV</button>
+      <button class="btn btn-danger" id="btn-reset">✕ Очистить дневник</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
